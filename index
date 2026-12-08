@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI CLUB ｜ 11月生活儀式感・歲末靈感扭蛋機＆咒語生成器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      background: linear-gradient(160deg, #9f1239 0%, #e11d48 42%, #fda4af 76%, #fef3c7 100%);
+      min-height: 100vh;
+      color: #0f172a;
+    }
+    .festive-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 25px 50px -12px rgba(159, 18, 57, 0.35);
+    }
+    .theme-chip {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .theme-chip:hover {
+      transform: translateY(-2px);
+      border-color: #e11d48;
+      background-color: #fff1f2;
+    }
+    .theme-chip.selected {
+      border-color: #e11d48;
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+      box-shadow: 0 6px 16px -4px rgba(225, 29, 72, 0.25);
+    }
+    @keyframes shakeBox {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-8deg) scale(1.06); }
+      40% { transform: rotate(8deg) scale(1.06); }
+      60% { transform: rotate(-6deg) scale(1.04); }
+      80% { transform: rotate(6deg) scale(1.04); }
+    }
+    .shaking {
+      animation: shakeBox 0.65s ease-in-out infinite;
+    }
+    .pill-select.active {
+      background-color: #be123c;
+      color: #ffffff;
+      border-color: #be123c;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-3 sm:p-6">
+
+  <main class="w-full max-w-2xl mx-auto festive-card rounded-3xl overflow-hidden relative my-3">
+    <!-- 頂部 11月主題 Banner 視覺 -->
+    <div class="w-full overflow-hidden border-b border-rose-100">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjO4dYE0dAWFesjFrpAYNCV29QDvTWuBwJyWziyeRElUs2IaiN7sIt20PrqTfYzAjz9ReS1UXMgeiKoylB1g9oRxGP8KvpTDL7_qbjm2s2GvPinY_p-LSB9B7zW7DpSiq-zqkf4Oq4xCWdX-QS3AnR1hgTiXTLN-kVfJQ5BGtssO8JPnqzlokCJfY1R_C8/s1600/LMS%E7%8F%AD%E7%B4%9A%E5%9C%96%E7%89%87_11%E6%9C%88%20v1%20EDM%E7%94%A8%2016%E6%AF%949.png" alt="11月 AI 生活儀式感" class="w-full h-36 sm:h-44 object-cover" />
+    </div>
+
+    <div class="p-5 sm:p-7 space-y-5 relative z-10">
+
+      <!-- Header -->
+      <header class="text-center">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300 mb-2">
+          <span>🎄</span> AI Club ‧ 11月回放上架＆徵件衝刺
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+          歲末儀式感 ‧ 靈感扭蛋機
+        </h1>
+        <p class="text-slate-600 text-xs sm:text-sm mt-1">
+          選一個歲末情境 ➔ 搖出你的幸運儀式感籤詩 ➔ 客製專屬 AI 咒語 3 分鐘交件！
+        </p>
+        <div id="batchBadge" class="mt-2 inline-block text-[11px] px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 font-medium">
+          梯次載入中...
+        </div>
+      </header>
+
+      <!-- SCREEN 1: 選擇儀式感主題＋搖扭蛋 -->
+      <section id="screenSelect" class="space-y-4">
+
+        <div id="autoIdentifiedBox" class="hidden bg-emerald-50 p-3.5 rounded-2xl border border-emerald-300 text-left space-y-1 shadow-sm">
+          <div class="flex items-center justify-between text-xs font-bold text-emerald-800">
+            <span>🎫 專屬扭蛋代幣已就緒</span>
+            <span class="text-[10px] bg-emerald-200/70 text-emerald-900 px-2 py-0.5 rounded">0 秒免輸入</span>
+          </div>
+          <p class="text-slate-900 text-sm font-bold" id="autoEmpIdDisplay">玩家姓名：載入中...</p>
+        </div>
+
+        <div id="manualInputBox" class="bg-white p-3.5 rounded-2xl border border-rose-200 shadow-sm space-y-1.5 text-left">
+          <label for="inputEmpId" class="block text-xs font-bold text-rose-950">
+            🎟️ 請輸入姓名、工號或公司英文帳號：
+          </label>
+          <input type="text" id="inputEmpId" placeholder="例如：王大明 或 ming.wang" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs sm:text-sm focus:outline-none focus:border-rose-500 focus:bg-white transition" />
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>※ 英文帳號填寫信箱前綴即可</span>
+            <span id="idError" class="hidden text-rose-600 font-bold">請先填寫姓名或工號！</span>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-rose-950">
+            <span>① 點選你最想嘗試的歲末儀式感主題：</span>
+            <span class="text-[11px] text-amber-800">12/14 18:00 截稿搶 500 元</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="themeGrid">
+            <button type="button" onclick="pickTheme('PARTY')" id="card_PARTY" class="theme-chip selected text-left p-3.5 rounded-2xl bg-white border-2 border-slate-200 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xl">🎄</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">熱門推薦</span>
+              </div>
+              <div class="font-black text-sm text-slate-900">聖誕交換禮物派對邀請卡</div>
+              <div class="text-[11px] text-slate-500">手繪插畫風海報＋破冰規則一鍵生</div>
+            </button>
+
+            <button type="button" onclick="pickTheme('CARD')" id="card_CARD" class="theme-chip text-left p-3.5 rounded-2xl bg-white border-2 border-slate-200 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xl">💌</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">零失敗秒出圖</span>
+              </div>
+              <div class="font-black text-sm text-slate-900">復古膠片明信片／感恩小卡</div>
+              <div class="text-[11px] text-slate-500">把風景照或咖啡杯變成暖心賀卡</div>
+            </button>
+
+            <button type="button" onclick="pickTheme('STICKER')" id="card_STICKER" class="theme-chip text-left p-3.5 rounded-2xl bg-white border-2 border-slate-200 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xl">🧸</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">超人氣玩法</span>
+              </div>
+              <div class="font-black text-sm text-slate-900">3D 軟陶黏土／Q 版賀年貼圖</div>
+              <div class="text-[11px] text-slate-500">自拍或毛孩變身四宮格節慶表情包</div>
+            </button>
+
+            <button type="button" onclick="pickTheme('NYE')" id="card_NYE" class="theme-chip text-left p-3.5 rounded-2xl bg-white border-2 border-slate-200 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xl">✨</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">免找照片</span>
+              </div>
+              <div class="font-black text-sm text-slate-900">跨年手作電影夜＆許願桌布</div>
+              <div class="text-[11px] text-slate-500">親子時光流程表＋2027開運招財桌布</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-rose-50 via-pink-50 to-amber-50 border border-rose-200 rounded-2xl p-4 text-center space-y-3">
+          <div id="capsuleIcon" class="text-5xl inline-block select-none">🎁</div>
+          <p id="capsuleHint" class="text-xs text-slate-600 font-medium">
+            已選定主題！點擊下方按鈕轉動扭蛋機，抽出你的「歲末幸運儀式感籤詩」與客製化咒語
+          </p>
+          <button id="btnSpin" class="w-full py-3.5 px-6 rounded-2xl font-black text-base text-white bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 hover:opacity-95 shadow-lg shadow-rose-500/30 transition">
+            🎰 轉動歲末靈感扭蛋機 ＆ 生成專屬咒語 👉
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: 扭蛋開獎結果 ＋ 互動式咒語客製器 -->
+      <section id="screenResult" class="hidden space-y-4">
+        
+        <div class="bg-gradient-to-br from-rose-50 via-white to-amber-50 border-2 border-rose-300 rounded-2xl p-5 text-center space-y-2 shadow-sm">
+          <div class="text-4xl" id="resEmoji">🎄</div>
+          <div class="inline-block text-xs font-black text-rose-800 bg-rose-100 border border-rose-300 px-3 py-0.5 rounded-full" id="resFortuneTag">
+            歲末上上籤 ‧ 儀式感靈感爆發
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900" id="resTitle">
+            【聖誕交換禮物派對邀請卡】
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-white/90 p-3 rounded-xl border border-rose-100" id="resFortuneQuote">
+            籤詩載入中...
+          </p>
+          <div class="flex items-center justify-between text-[11px] text-rose-900 pt-1">
+            <span id="resOwnerBadge">籤詩持有人：-</span>
+            <span>投稿截止：12/14 (一) 18:00</span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-rose-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <span class="text-xs sm:text-sm font-black text-rose-950">🎛️ 點選標籤微調你的專屬 AI 指令：</span>
+            <button id="btnCopyPrompt" class="text-xs bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold shadow-sm transition">
+              📋 <span id="copyBtnText">一鍵複製指令</span>
+            </button>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div>
+              <span class="font-bold text-slate-600 block mb-1">選擇視覺畫風：</span>
+              <div class="flex flex-wrap gap-1.5" id="stylePills"></div>
+            </div>
+            <div>
+              <span class="font-bold text-slate-600 block mb-1">選擇祝福對象／場景：</span>
+              <div class="flex flex-wrap gap-1.5" id="targetPills"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[11px] font-bold text-rose-700 mb-1">✨ 已為你即時組裝完成（貼給 Gemini 或 ChatGPT 即可生圖）：</div>
+            <pre id="customPromptBox" class="text-xs text-slate-800 font-mono bg-slate-50 p-3 rounded-xl border border-slate-200 whitespace-pre-wrap break-words leading-relaxed"></pre>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <a id="btnReplayLink" href="https://lms.yfy.com/ehrd/eHRDOrg" target="_blank" class="block text-center py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-rose-900 bg-rose-100 hover:bg-rose-200 border border-rose-300 transition">
+            ▶️ 登入 LMS 觀看 11 月回放 ↗
+          </a>
+          <a id="btnSubmitLink" href="https://sites.google.com/view/yfy-ai-club" target="_blank" class="block text-center py-3 px-4 rounded-xl font-black text-xs sm:text-sm text-white bg-gradient-to-r from-rose-600 to-amber-500 hover:opacity-95 shadow-md transition">
+            📤 做好了！上傳作品搶 500 元 ↗
+          </a>
+        </div>
+
+        <button id="btnSpinAgain" class="w-full text-center py-1.5 text-xs text-slate-500 hover:text-slate-800">
+          🔄 換個主題再轉一次扭蛋
+        </button>
+      </section>
+
+      <footer class="pt-3 border-t border-slate-200 text-center text-[11px] text-slate-500">
+        AI CLUB 智造所 ‧ 11月「AI 生活儀式感」回放與徵件活動 ‧ 人資訓練培育組
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    const CONFIG = {
+      GAS_ENDPOINT_URL: "https://script.google.com/macros/s/AKfycbw5qnLfoRebzDEdkuAEnGtEBFdMK7LtLtJc4kiFLF4ewzwUV2LnAjxohwBzej8ao_5g/exec",
+      LMS_REPLAY_URL: "https://lms.yfy.com/ehrd/eHRDOrg",
+      SUBMIT_URL: "https://sites.google.com/view/yfy-ai-club"
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const rawUser = urlParams.get('user') || urlParams.get('id') || urlParams.get('emp_id') || "";
+    const rawName = urlParams.get('name') || urlParams.get('cname') || "";
+    const currentBatch = urlParams.get('batch') || "1211_nov_gacha";
+    const currentTopic = urlParams.get('topic') || "11月生活儀式感靈感扭蛋機";
+
+    document.getElementById('batchBadge').innerText = `活動梯次：${currentBatch}`;
+    document.getElementById('btnReplayLink').href = CONFIG.LMS_REPLAY_URL;
+    document.getElementById('btnSubmitLink').href = CONFIG.SUBMIT_URL;
+
+    let activeEmpId = rawUser.trim();
+    let activeEmpName = "";
+    if (rawName) {
+      try { activeEmpName = decodeURIComponent(rawName).trim(); } catch (e) { activeEmpName = rawName.trim(); }
+    }
+
+    if (activeEmpName || activeEmpId) {
+      document.getElementById('autoIdentifiedBox').classList.remove('hidden');
+      document.getElementById('manualInputBox').classList.add('hidden');
+      document.getElementById('autoEmpIdDisplay').innerHTML = `玩家姓名：<span class="text-rose-700 font-black text-base">${activeEmpName || activeEmpId}</span>`;
+    }
+
+    function getDisplayName() {
+      return activeEmpName || activeEmpId || "儀式感玩家夥伴";
+    }
+
+    function logToGoogleSheet(actionEvent, detail) {
+      if (!CONFIG.GAS_ENDPOINT_URL) return;
+      const trackingUrl = `${CONFIG.GAS_ENDPOINT_URL}?batch=${encodeURIComponent(currentBatch)}&topic=${encodeURIComponent(currentTopic)}&action=${encodeURIComponent(actionEvent)}&detail=${encodeURIComponent(detail)}&user=${encodeURIComponent(activeEmpId || "訪客")}&name=${encodeURIComponent(activeEmpName || "")}`;
+      try { fetch(trackingUrl, { mode: 'no-cors' }); } catch (err) { const img = new Image(); img.src = trackingUrl; }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      logToGoogleSheet("開啟11月靈感扭蛋機", "進入首頁");
+    });
+
+    const themeData = {
+      PARTY: {
+        emoji: "🎄",
+        tag: "歲末歡聚籤 ‧ 派對氣氛王",
+        title: "聖誕交換禮物派對邀請卡",
+        quote: "「把平凡的工作日變成節日！一張吸睛的派對邀請海報，就能讓部門或好友群組瞬間熱絡起來。」",
+        styles: ["手繪水彩插畫風", "吉卜力溫暖動畫風", "復古美式聖誕海報風"],
+        targets: ["部門同事交換禮物", "三五好友居家派對", "親子家庭聖誕夜"],
+        buildPrompt: (style, target) => `「請幫我繪製一張直式 3:4『${style}・聖誕交換禮物派對邀請卡』，主題對象為【${target}】。畫面有聖誕樹、暖色燈串與禮物盒點綴，上方印上精緻繁體大字：『2026 聖誕交換禮物派對』，下方留白處標示『時間：12/24 (四) 18:30｜歡迎帶著好心情與小禮物參加』。」`
+      },
+      CARD: {
+        emoji: "💌",
+        tag: "暖心祝福籤 ‧ 溫度傳遞者",
+        title: "復古膠片明信片／歲末感恩卡",
+        quote: "「一句真誠的感謝勝過千言萬語！把旅遊風景或日常咖啡杯變成專屬明信片，心意滿分不撞卡。」",
+        styles: ["日系復古膠片色調", "多層次立體紙雕光影風", "北歐奶油極簡插畫風"],
+        targets: ["感謝並肩作戰的神隊友", "祝福遠方親友新年快樂", "感謝主管與前輩提攜"],
+        buildPrompt: (style, target) => `「請將這張照片（或以溫暖冬日風景為背景）轉化為『${style}的橫式紀念明信片』，加上細緻紙張紋理與右上角郵戳印章裝飾，對象為【${target}】。畫面左側留白處題上溫暖手寫風繁體字：『歲末暖心相伴，願 2027 新的一年閃閃發光』。」`
+      },
+      STICKER: {
+        emoji: "🧸",
+        tag: "萌趣療癒籤 ‧ 社群人氣王",
+        title: "3D 軟陶黏土／Q 版節慶表情包",
+        quote: "「讓自拍照或家中毛孩化身超萌公仔！四宮格貼圖不論在公司群組或家人聊天室都超實用。」",
+        styles: ["皮克斯 3D 軟陶黏土公仔風", "日系粗邊框 Q 版手繪貼圖風", "毛絨絨羊毛氈立體公仔風"],
+        targets: ["職場神隊友常用招呼", "歲末聖誕新年拜年專用", "家中毛孩可愛日常"],
+        buildPrompt: (style, target) => `「請參考這張照片的人物或毛孩特徵，製作成 2×2 四宮格的『${style}』LINE 貼圖（適用情境：${target}），純白背景、柔和立體光影，四個表情分別搭配圓潤可愛的繁體字：『讚啦！』、『辛苦了～』、『新年快樂』、『沒問題交給我』。」`
+      },
+      NYE: {
+        emoji: "✨",
+        tag: "好運開年籤 ‧ 生活儀式感大師",
+        title: "跨年手作電影夜＆2027 開運桌布",
+        quote: "「不用翻手機找照片也能輕鬆交件！讓 AI 幫你規劃溫馨跨年夜，或生成一張專屬於你的 2027 招財許願桌布。」",
+        styles: ["溫暖奶油金招財插畫風", "日系手帳風目標許願卡", "溫馨電影海報質感"],
+        targets: ["2027 開運招財白貓手機桌布", "2027 年度目標儀式感許願卡", "居家跨年手作電影夜企劃"],
+        buildPrompt: (style, target) => `「請幫我設計一張 9:16 直式『${style}・${target}』，溫暖奶油金與柔霧玫瑰粉配色，點綴星光、咖啡杯與開運橘子插畫，畫面中央以優雅手寫繁體字寫上：『2027 好運滿載・把平凡的每一天，過成喜歡的樣子』。」`
+      }
+    };
+
+    let selectedTheme = "PARTY";
+    let selectedStyleIdx = 0;
+    let selectedTargetIdx = 0;
+
+    window.pickTheme = function(key) {
+      selectedTheme = key;
+      selectedStyleIdx = 0;
+      selectedTargetIdx = 0;
+      ['PARTY', 'CARD', 'STICKER', 'NYE'].forEach(k => {
+        const el = document.getElementById(`card_${k}`);
+        if (k === key) el.classList.add('selected');
+        else el.classList.remove('selected');
+      });
+    };
+
+    document.getElementById('btnSpin').addEventListener('click', () => {
+      if (!activeEmpName && !activeEmpId) {
+        const val = document.getElementById('inputEmpId').value.trim();
+        if (!val) {
+          document.getElementById('idError').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('idError').classList.add('hidden');
+        if (/^\d+$/.test(val)) activeEmpId = val; else activeEmpName = val;
+      }
+
+      const cap = document.getElementById('capsuleIcon');
+      const btn = document.getElementById('btnSpin');
+      cap.classList.add('shaking');
+      btn.disabled = true;
+      btn.innerText = "✨ 幸運籤詩搖動中...";
+
+      setTimeout(() => {
+        cap.classList.remove('shaking');
+        btn.disabled = false;
+        btn.innerText = "🎰 轉動歲末靈感扭蛋機 ＆ 生成專屬咒語 👉";
+        showGachaResult();
+      }, 750);
+    });
+
+    function showGachaResult() {
+      const data = themeData[selectedTheme];
+      document.getElementById('screenSelect').classList.add('hidden');
+      document.getElementById('screenResult').classList.remove('hidden');
+
+      document.getElementById('resEmoji').innerText = data.emoji;
+      document.getElementById('resFortuneTag').innerText = data.tag;
+      document.getElementById('resTitle').innerText = `【${data.title}】`;
+      document.getElementById('resFortuneQuote').innerText = data.quote;
+      document.getElementById('resOwnerBadge').innerText = `籤詩持有人：${getDisplayName()}`;
+
+      renderCustomizer();
+      try { confetti({ particleCount: 75, spread: 80, origin: { y: 0.6 } }); } catch (e) {}
+      logToGoogleSheet("轉動11月靈感扭蛋機", data.title);
+    }
+
+    function renderCustomizer() {
+      const data = themeData[selectedTheme];
+      const styleBox = document.getElementById('stylePills');
+      const targetBox = document.getElementById('targetPills');
+      styleBox.innerHTML = "";
+      targetBox.innerHTML = "";
+
+      data.styles.forEach((st, i) => {
+        const b = document.createElement('button');
+        b.type = "button";
+        b.className = `pill-select px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 transition ${i === selectedStyleIdx ? 'active' : ''}`;
+        b.innerText = st;
+        b.onclick = () => { selectedStyleIdx = i; renderCustomizer(); };
+        styleBox.appendChild(b);
+      });
+
+      data.targets.forEach((tg, i) => {
+        const b = document.createElement('button');
+        b.type = "button";
+        b.className = `pill-select px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 transition ${i === selectedTargetIdx ? 'active' : ''}`;
+        b.innerText = tg;
+        b.onclick = () => { selectedTargetIdx = i; renderCustomizer(); };
+        targetBox.appendChild(b);
+      });
+
+      document.getElementById('customPromptBox').innerText = data.buildPrompt(data.styles[selectedStyleIdx], data.targets[selectedTargetIdx]);
+    }
+
+    document.getElementById('btnCopyPrompt').addEventListener('click', () => {
+      const text = document.getElementById('customPromptBox').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      document.getElementById('copyBtnText').innerText = "已複製指令！";
+      setTimeout(() => { document.getElementById('copyBtnText').innerText = "一鍵複製指令"; }, 2000);
+      logToGoogleSheet("複製11月扭蛋客製咒語", `${selectedTheme}-${selectedStyleIdx}-${selectedTargetIdx}`);
+    });
+
+    document.getElementById('btnReplayLink').addEventListener('click', () => {
+      logToGoogleSheet("點擊11月LMS回放", "前往LMS觀看11月回放");
+    });
+
+    document.getElementById('btnSubmitLink').addEventListener('click', () => {
+      logToGoogleSheet("點擊11月作品上傳", "前往社團上傳作品");
+    });
+
+    document.getElementById('btnSpinAgain').addEventListener('click', () => {
+      document.getElementById('screenResult').classList.add('hidden');
+      document.getElementById('screenSelect').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
